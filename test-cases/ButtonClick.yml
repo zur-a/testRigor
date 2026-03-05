@@ -1,0 +1,5 @@
+customSteps: |
+  click "Button Click"
+  click "Click to Reveal"
+  Check page contains "Congratulations"
+labels: ["Playground"]
