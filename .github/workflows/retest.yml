@@ -18,19 +18,20 @@ jobs:
         shell: pwsh
         run: |
           $headers = @{
-            "auth-token" = "127139c4-c7c1-4ff8-80d1-2d9bc8d5d7c5";
+            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487";
           }
           $jsonBase = @{
-            "forceCancelPreviousTesting" = $true;
+            "forceCancelPreviousTesting" = "true";
             "customName" = "optionalNameForRun";
           }
           $storedValues = @{
-            "storedValueName1" = "Value";
+            "storedValueName1" = "Value1";
+            "storedValueName2" = "Value2";
           }
           $jsonBase.Add("storedValues", $storedValues)
           $body = $jsonBase | ConvertTo-Json
           try {
-            Invoke-RestMethod -Method POST -Headers $headers -ContentType "application/json" -Body $body -Uri "https://api.testrigor.com/api/v1/apps/7t9pfLtFHjAM4YjM9/retest" -ErrorVariable myerror
+            Invoke-RestMethod -Method POST -Headers $headers -ContentType "application/json" -Body $body -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/retest" -ErrorVariable myerror
           } catch {
             # 400 or 500 errors
             echo $_.Exception
@@ -42,7 +43,7 @@ jobs:
           Start-Sleep -s 10
 
           $headers = @{
-            "auth-token" = "127139c4-c7c1-4ff8-80d1-2d9bc8d5d7c5";
+            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487";
             "Accept" = "application/json"
           }
           while ($true) {
@@ -52,7 +53,7 @@ jobs:
             echo "==================================="
 
             try {
-              $response = Invoke-WebRequest -Method GET -Headers $headers -ContentType "application/json" -Uri "https://api.testrigor.com/api/v1/apps/7t9pfLtFHjAM4YjM9/status" -UseBasicParsing -ErrorVariable myerror
+              $response = Invoke-WebRequest -Method GET -Headers $headers -ContentType "application/json" -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/status" -UseBasicParsing -ErrorVariable myerror
             } catch {
               # 400 or 500 errors
               echo $_.Exception
@@ -94,4 +95,5 @@ jobs:
             }
             Start-Sleep -s 10
           }
+
 
