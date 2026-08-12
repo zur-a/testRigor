@@ -1,9 +1,8 @@
 name: testRigor
 
 on:
-  push:
-    branches:
-      - main
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -12,50 +11,64 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
-      - name: Run TestRigor API call
+      - name: Run testRigor test case
         shell: pwsh
         run: |
           $headers = @{
-            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487";
+            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487"
           }
+
           $jsonBase = @{
-            "forceCancelPreviousTesting" = "true";
-            "customName" = "optionalNameForRun";
+            "forceCancelPreviousTesting" = "true"
+            "customName" = "Scheduled test case run"
+            "testCaseUuids" = @(
+              "0c02846d-1933-4a4c-a9eb-8bb9044fe55d"
+            )
           }
-          $storedValues = @{
-            "storedValueName1" = "Value1";
-            "storedValueName2" = "Value2";
-          }
-          $jsonBase.Add("storedValues", $storedValues)
+
           $body = $jsonBase | ConvertTo-Json
+
           try {
-            Invoke-RestMethod -Method POST -Headers $headers -ContentType "application/json" -Body $body -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/retest" -ErrorVariable myerror
-          } catch {
-            # 400 or 500 errors
+            Invoke-RestMethod `
+              -Method POST `
+              -Headers $headers `
+              -ContentType "application/json" `
+              -Body $body `
+              -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/retest" `
+              -ErrorVariable myerror
+          }
+          catch {
             echo $_.Exception
             echo $myerror
             echo "Error calling API"
             exit 1
           }
 
-          Start-Sleep -s 10
+          Start-Sleep -Seconds 10
 
           $headers = @{
-            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487";
+            "auth-token" = "74751a7d-99c1-4c83-bc27-47c612188487"
             "Accept" = "application/json"
           }
+
           while ($true) {
-            echo " "
+            echo ""
             echo "==================================="
             echo " Checking run status"
             echo "==================================="
 
             try {
-              $response = Invoke-WebRequest -Method GET -Headers $headers -ContentType "application/json" -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/status" -UseBasicParsing -ErrorVariable myerror
-            } catch {
-              # 400 or 500 errors
+              $response = Invoke-WebRequest `
+                -Method GET `
+                -Headers $headers `
+                -ContentType "application/json" `
+                -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/status" `
+                -UseBasicParsing `
+                -ErrorVariable myerror
+            }
+            catch {
               echo $_.Exception
               echo $myerror
               echo "Error calling API"
@@ -64,36 +77,36 @@ jobs:
 
             $code = $response.StatusCode
             $body = $response.Content
+
             echo "Status code: " $code
             echo "Response: " $body
 
-            switch ( $code ) {
+            switch ($code) {
               200 {
-                # 200: successfully finished
                 echo "Test finished successfully"
                 exit 0
               }
+
               { @(227, 228) -contains $_ } {
-                # 227: New - 228: In progress
                 echo "Test is not finished yet"
               }
+
               229 {
-                # 229: Canceled
                 echo "Test canceled"
                 exit 1
               }
+
               230 {
-                # 230: Failed
                 echo "Test finished but failed"
                 exit 1
               }
+
               default {
                 echo $code
                 echo "Unknown status"
                 exit 1
               }
             }
-            Start-Sleep -s 10
+
+            Start-Sleep -Seconds 10
           }
-
-
