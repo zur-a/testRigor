@@ -35,7 +35,7 @@ jobs:
               -Headers $headers `
               -ContentType "application/json" `
               -Body $body `
-              -Uri "https://api.testrigor.com/api/v1/apps/YaBePoby3dbzrCc7M/retest" `
+              -Uri "https://api.testrigor.com/api/v1/apps/yHcoSMWKE9k7Nkvpu/retest" `
               -ErrorVariable myerror
           }
           catch {
