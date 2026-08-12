@@ -1,4 +1,4 @@
-name: testRigor
+name: testRigor run a TC every 15 min
 
 on:
   schedule:
@@ -21,14 +21,13 @@ jobs:
           }
 
           $jsonBase = @{
-            "forceCancelPreviousTesting" = "true"
-            "customName" = "Scheduled test case run"
             "testCaseUuids" = @(
               "0c02846d-1933-4a4c-a9eb-8bb9044fe55d"
             )
+            "url" = "https://testrigorplayground.netlify.app/"
           }
 
-          $body = $jsonBase | ConvertTo-Json
+          $body = $jsonBase | ConvertTo-Json -Depth 3 -Compress
 
           try {
             Invoke-RestMethod `
